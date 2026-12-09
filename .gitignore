@@ -1,6 +1,7 @@
 .env
 .env.*
 !.env.example
+/AGENTS.md
 .local/
 .venv/
 __pycache__/
