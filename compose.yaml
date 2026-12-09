@@ -1,0 +1,16 @@
+services:
+  workspace:
+    build: .
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      LIVE_API_ENABLED: "${LIVE_API_ENABLED:-false}"
+      MAX_RUN_SECONDS: "${MAX_RUN_SECONDS:-10}"
+      MAX_TOOL_CALLS_PER_RUN: "${MAX_TOOL_CALLS_PER_RUN:-12}"
+    ports:
+      - "127.0.0.1:3000:8000"
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - incident_data:/data
+
+volumes:
+  incident_data:

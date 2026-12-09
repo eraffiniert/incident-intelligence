@@ -1,0 +1,116 @@
+{
+  "slug": "checkout-degradation",
+  "title": "Checkout degradation",
+  "service": "checkout-api",
+  "description": "A synthetic checkout incident. Release observations as the simulation advances, compare competing explanations and verify recovery.",
+  "severity": "UNKNOWN",
+  "impact": {
+    "assessment": "preliminary",
+    "summary": "Checkout is returning elevated errors, and successful requests are slower than usual. The number of affected customers is unknown.",
+    "source": "Synthetic checkout alert"
+  },
+  "steps": [
+    {
+      "title": "Detection",
+      "minute": 0,
+      "evidence": [
+        {
+          "ref": "E-001", "type": "alert", "source": "Synthetic alerting",
+          "summary": "Checkout 5xx rate reaches 22%",
+          "content": "Checkout API: 22% of requests returned a 5xx response over the last two minutes. Customer count and regional scope are unverified.",
+          "minute": 0
+        },
+        {
+          "ref": "E-002", "type": "metric", "source": "Synthetic telemetry",
+          "summary": "Checkout p95 rises to 3.2 s",
+          "content": "checkout.request.duration.p95 = 3.2 s (pre-incident baseline: 180 ms). Window: two minutes.",
+          "minute": 0
+        }
+      ]
+    },
+    {
+      "title": "Deployment",
+      "minute": 3,
+      "evidence": [
+        {
+          "ref": "E-003", "type": "deployment", "source": "Synthetic change log",
+          "summary": "Checkout deployment completed before the alert",
+          "content": "checkout-api release demo-014 finished two minutes before the first alert. Deployment completion alone does not establish a causal link.",
+          "minute": -2
+        },
+        {
+          "ref": "E-004", "type": "log", "source": "Synthetic application logs",
+          "summary": "Requests time out while waiting for a connection",
+          "content": "checkout-api warning: connection acquisition exceeded the configured 2 s wait. Requests are queued before database execution.",
+          "minute": 3
+        }
+      ]
+    },
+    {
+      "title": "Dependencies",
+      "minute": 6,
+      "evidence": [
+        {
+          "ref": "E-005", "type": "metric", "source": "Synthetic database telemetry",
+          "summary": "Database CPU remains at 28%",
+          "content": "Database CPU was stable at 28% across the incident window. This observation does not measure storage or lock contention.",
+          "minute": 6
+        },
+        {
+          "ref": "E-006", "type": "metric", "source": "Synthetic network telemetry",
+          "summary": "No network degradation in the observed path",
+          "content": "Synthetic checkout-to-database probe: round-trip time and packet loss are inside their pre-incident ranges.",
+          "minute": 6
+        }
+      ]
+    },
+    {
+      "title": "Configuration",
+      "minute": 9,
+      "evidence": [
+        {
+          "ref": "E-007", "type": "config", "source": "Synthetic deployment manifest",
+          "summary": "The release reduced the connection pool limit from 50 to 5",
+          "content": "checkout-api configuration diff for demo-014\nmax_connections: 50 -> 5",
+          "minute": 9
+        },
+        {
+          "ref": "E-008", "type": "metric", "source": "Synthetic application telemetry",
+          "summary": "The connection acquisition queue keeps growing",
+          "content": "The connection acquisition queue grew from 4 to 74 pending requests under comparable request volume.",
+          "minute": 9
+        }
+      ]
+    },
+    {
+      "title": "Recovery",
+      "minute": 14,
+      "evidence": [
+        {
+          "ref": "E-009", "type": "statement", "source": "Synthetic operator report",
+          "summary": "The simulator reports a configuration rollback",
+          "content": "The simulated Checkout on-call reports that the previous configuration was restored.",
+          "minute": 14
+        },
+        {
+          "ref": "E-010", "type": "metric", "source": "Synthetic checkout telemetry",
+          "summary": "Checkout 5xx drops to 0.4%, with p95 at 180 ms",
+          "content": "After the simulated rollback, checkout 5xx = 0.4% and checkout p95 = 180 ms. Monitoring is still in progress.",
+          "minute": 14
+        }
+      ]
+    },
+    {
+      "title": "Monitoring",
+      "minute": 24,
+      "evidence": [
+        {
+          "ref": "E-011", "type": "recovery", "source": "Synthetic recovery monitor",
+          "summary": "Checkout holds its baseline for ten minutes",
+          "content": "Across ten minutes after the simulated rollback, checkout 5xx remained below 0.5%, checkout p95 remained below 220 ms and no recurrence was observed.",
+          "minute": 24
+        }
+      ]
+    }
+  ]
+}
